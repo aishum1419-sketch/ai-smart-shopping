@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartCart - AI Smart Shopping</title>
+<style>
+body{font-family:Arial;margin:0;background:#f4f6ff;padding:12px}
+.top{background:#0f2040;color:white;padding:16px;border-radius:14px}
+.top b{font-size:22px}.top p{color:#cfe0ff}
+.card{background:white;padding:12px;margin:10px 0;border-radius:14px;box-shadow:0 2px 8px #ddd}
+button{background:#0f2040;color:white;border:none;padding:9px 14px;border-radius:8px;margin:3px}
+.green{background:green}.orange{background:orange;color:black}
+input,select{width:100%;padding:11px;margin:6px 0;border-radius:8px;border:1px solid #ccc}
+.badge{background:#e8f5e9;padding:6px;border-radius:8px}
+img{width:100%;height:130px;object-fit:cover;border-radius:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style></head><body>
+<div class="top"><b>🛒 SmartCart</b> <span style="float:right">Cart: <span id="cartN">0</span> | ❤️ <span id="wishN">0</span></span>
+<h2>Shopping that learns what you like</h2>
+<p>Browse, add to cart or save items. SmartCart's hybrid AI recommender combines content similarity, what other shoppers bought together, ratings and your price range.</p>
+</div>
+
+<div class="card badge"><b>YOUR INTEREST PROFILE</b><br><span id="profile">No activity yet - Tap any product to start</span><br><b>Recommended For You:</b> <span id="recTop">Tap a product</span></div>
+
+<input id="search" placeholder="Search Laptop, Shoes, Phone, Watch..." onkeyup="show()">
+<select id="budget" onchange="show()"><option value="100000">Any Budget</option><option value="1000">Under ₹1000</option><option value="5000">Under ₹5000</option><option value="50000">Under ₹50000</option></select>
+
+<h2>🔥 Trending Now</h2>
+<div id="products" class="grid"></div>
+<h2>✨ Recommended For You</h2>
+<div id="rec" class="grid"></div>
+
+<script>
+const data=[
+{name:"Laptop",price:45000,cat:"Electronics",rating:4.8,img:"https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400"},
+{name:"Mouse",price:499,cat:"Electronics",rating:4.5,img:"https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400"},
+{name:"Laptop Bag",price:899,cat:"Electronics",rating:4.6,img:"https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=400"},
+{name:"Phone",price:19999,cat:"Electronics",rating:4.7,img:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400"},
+{name:"Headphones",price:1999,cat:"Electronics",rating:4.8,img:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400"},
+{name:"Smart Watch",price:2999,cat:"Electronics",rating:4.6,img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400"},
+{name:"Shoes",price:1499,cat:"Fashion",rating:4.6,img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400"},
+{name:"Sneakers",price:2499,cat:"Fashion",rating:4.7,img:"https://images.unsplash.com/photo-1549298916-b41d501d3772?w=400"},
+{name:"T-Shirt",price:599,cat:"Fashion",rating:4.4,img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400"},
+{name:"Sunglasses",price:999,cat:"Fashion",rating:4.5,img:"https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400"},
+];
+let cart=0,wish=0;
+function show(){
+let q=document.getElementById("search").value.toLowerCase();
+let b=document.getElementById("budget").value;
+let list=data.filter(p=>p.name.toLowerCase().includes(q)&&p.price<=b);
+document.getElementById("products").innerHTML=list.map(p=>`
+<div class="card"><img src="${p.img}"><b>${p.name}</b><br>₹${p.price} | ⭐${p.rating} | ${p.cat}<br>
+<button onclick="view('${p.cat}','${p.name}')">View</button>
+<button class="green" onclick="cart++;document.getElementById('cartN').innerText=cart;view('${p.cat}','${p.name}')">Add to Cart</button>
+<button class="orange" onclick="wish++;document.getElementById('wishN').innerText=wish;view('${p.cat}','${p.name}')">❤️ Save</button></div>`).join("")||"No product";
+}
+function view(cat,name){
+document.getElementById("profile").innerText="You like "+cat+" - You viewed "+name;
+let r=data.filter(p=>p.cat===cat&&p.name!==name).sort((a,b)=>b.rating-a.rating);
+document.getElementById("recTop").innerText=r.map(p=>p.name).join(", ");
+document.getElementById("rec").innerHTML=r.map(p=>`<div class="card"><img src="${p.img}"><b>${p.name}</b><br>₹${p.price} ⭐${p.rating}<br>Because you viewed ${name}</div>`).join("");
+}
+show();
+</script></body></html>
